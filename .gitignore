@@ -1,24 +1,51 @@
+# Environment variables
 .env
 .env.*
 !.env.example
 
+# Virtual environments
 .venv/
-.venv-recallops/
+.venv-*/
 venv/
 
+# Python cache
 __pycache__/
-*.pyc
-.pytest_cache/
-.coverage
-htmlcov/
+*.py[cod]
 
+# Local databases
 *.db
-*.db-*
 *.sqlite
 *.sqlite3
+instance/
 
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.coverage-*
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+
+# IDE and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+.env
+.venv/
+.venv-recallops/
+__pycache__/
+*.pyc
+.coverage
+.pytest_cache/
+*.db
+*.db-*
 reports/anomaly_detector_baseline.joblib
 reports/anomaly_detector_candidate.joblib
-
-.vscode/
-.idea/
