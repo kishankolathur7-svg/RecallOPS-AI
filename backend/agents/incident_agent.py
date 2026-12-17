@@ -5,6 +5,41 @@ from groq import Groq
 
 load_dotenv()
 
+ALLOWED_SEVERITIES = {"Low", "Medium", "High", "Critical"}
+REQUIRED_FIELDS = {
+    "incident_title": str,
+    "category": str,
+    "severity": str,
+    "summary": str,
+    "probable_root_cause": str,
+    "alternative_causes": list,
+    "diagnostic_steps": list,
+    "recommended_solutions": list,
+    "preventive_measures": list,
+    "memory_used": bool,
+    "requires_human_review": bool,
+}
+
+
+def validate_analysis_response(value):
+    """Validate and normalize the untrusted model response."""
+    if not isinstance(value, dict):
+        raise ValueError("AI response must be a JSON object.")
+    for field, expected in REQUIRED_FIELDS.items():
+        if field not in value or not isinstance(value[field], expected):
+            raise ValueError(f"AI response field '{field}' is invalid.")
+    if value["severity"].title() not in ALLOWED_SEVERITIES:
+        raise ValueError("AI response severity is not allowed.")
+    value["severity"] = value["severity"].title()
+    for field in ("incident_title", "category", "summary", "probable_root_cause"):
+        if not value[field].strip() or len(value[field]) > 4000:
+            raise ValueError(f"AI response field '{field}' is empty or too long.")
+    for field in ("alternative_causes", "diagnostic_steps", "recommended_solutions", "preventive_measures"):
+        if len(value[field]) > 25 or any(not isinstance(item, str) or len(item) > 2000 for item in value[field]):
+            raise ValueError(f"AI response list '{field}' is invalid.")
+    value["requires_human_review"] = True
+    return value
+
 
 def analyze_incident(error_log, memories=None):
 
@@ -70,13 +105,12 @@ def analyze_incident(error_log, memories=None):
         response_format={"type": "json_object"}
     )
 
-    result = json.loads(
-        response.choices[0].message.content
-    )
+    try:
+        result = json.loads(response.choices[0].message.content)
+    except (AttributeError, TypeError, json.JSONDecodeError) as error:
+        raise ValueError("AI returned invalid JSON.") from error
 
-    result["requires_human_review"] = True
-
-    return result
+    return validate_analysis_response(result)
 
 
 if __name__ == "__main__":
