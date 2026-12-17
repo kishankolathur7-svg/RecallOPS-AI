@@ -14,6 +14,8 @@ __pycache__/
 
 # Local databases
 *.db
+*.sqlite
+*.sqlite3
 instance/
 
 # Testing and coverage
@@ -21,9 +23,29 @@ instance/
 .coverage
 .coverage.*
 htmlcov/
+coverage.xml
+.coverage-*
 
-# IDE files
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+
+# IDE and OS files
 .vscode/
+.DS_Store
+Thumbs.db
 
 # Logs
 *.log
+
+.env
+.venv/
+.venv-recallops/
+__pycache__/
+*.pyc
+.coverage
+.pytest_cache/
+*.db
+*.db-*
+reports/anomaly_detector_baseline.joblib
+reports/anomaly_detector_candidate.joblib
